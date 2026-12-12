@@ -6,10 +6,10 @@ This is a native Android application written in **Java** with Android framework 
 
 - Android Studio with support for Android Gradle Plugin 9.4.0.
 - JDK 17 for Gradle.
-- Gradle 9.6.0.
+- Gradle 9.6.0 (pinned by the Gradle Wrapper).
 - Android SDK Platform 37.
 
-The AGP and Gradle versions are pinned in the project build files. Install the Android SDK platform from Android Studio's SDK Manager if it is not already present.
+Install the Android SDK platform from Android Studio's SDK Manager if it is not already present.
 
 ## Open and run
 
@@ -17,5 +17,21 @@ The AGP and Gradle versions are pinned in the project build files. Install the A
 2. Allow Gradle project sync to complete.
 3. Create or select an Android emulator running a supported Android version, or connect a USB-debugging-enabled device.
 4. Run the `app` configuration.
+
+You can also build from the repository root using the checked-in wrapper:
+
+**Windows PowerShell**
+
+```powershell
+cd apps/android
+.\gradlew.bat assembleDebug
+```
+
+**Linux / macOS / WSL 2**
+
+```bash
+cd apps/android
+./gradlew assembleDebug
+```
 
 The initial screen is a native Java/XML shell. Company search is not connected to the backend yet.
