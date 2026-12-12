@@ -1,5 +1,6 @@
 #include <microhttpd.h>
 
+#include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -113,7 +114,7 @@ int main(void) {
     }
 
     printf("Linkeout C API listening on http://localhost:%u\n", port);
-    printf("Press Ctrl+C to stop the service.\n");
+    printf("Press Enter to stop the service.\n");
 
     (void)getchar();
     MHD_stop_daemon(daemon);
