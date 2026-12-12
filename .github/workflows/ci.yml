@@ -1,0 +1,70 @@
+name: Linkeout CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  c-api:
+    name: Build C API
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Install C dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install --no-install-recommends -y build-essential cmake pkg-config libmicrohttpd-dev
+
+      - name: Configure
+        run: cmake -S services/c-api -B services/c-api/build
+
+      - name: Compile
+        run: cmake --build services/c-api/build --parallel
+
+  prolog:
+    name: Test Prolog policies
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Install SWI-Prolog
+        run: |
+          sudo apt-get update
+          sudo apt-get install --no-install-recommends -y swi-prolog-nox
+
+      - name: Run policy tests
+        working-directory: services/prolog
+        run: swipl -q -s review_policy_tests.pl -g run_tests -t halt
+
+  android:
+    name: Build Android app
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Accept Android SDK licences
+        run: yes | sdkmanager --licenses > /dev/null || true
+
+      - name: Install Android SDK 37
+        run: sdkmanager "platforms;android-37" "build-tools;36.0.0"
+
+      - name: Assemble debug APK
+        working-directory: apps/android
+        run: ./gradlew --no-daemon assembleDebug
