@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Linkeout</string>
+    <string name="brand_kicker">WORK, FROM THE INSIDE</string>
+    <string name="home_headline">Know what it was like after the offer.</string>
+    <string name="home_description">Explore first-hand workplace experiences and make your next career decision with more context.</string>
+    <string name="company_search_hint">Search for a company</string>
+    <string name="search_button">Explore workplaces</string>
+    <string name="home_footer">First-hand experiences. Protected identities. Fair conversation.</string>
+    <string name="company_search_required">Enter a company name to search.</string>
+    <string name="search_api_not_connected">Company search will be connected to the API in a later step.</string>
+</resources>
