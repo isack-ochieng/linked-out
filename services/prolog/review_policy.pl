@@ -10,13 +10,15 @@
  * are objectively true.
  *
  * Expected Input dict:
- *   account_status: "active" | "suspended"
- *   employment_verification: "verified" | "pending" | "unverified"
+ *   account_status: "active" | "suspended" | "closed"
+ *   employment_verification: "verified" | "pending" | "unverified" |
+ *                            "rejected" | "expired"
  *   content_screening: "clear" | "flagged"
  */
 
-review_submission_decision(Input, blocked, [account_suspended]) :-
-    get_dict(account_status, Input, "suspended"),
+review_submission_decision(Input, blocked, [account_not_active]) :-
+    get_dict(account_status, Input, AccountStatus),
+    AccountStatus \== "active",
     !.
 
 review_submission_decision(Input, needs_human_review, [content_flagged]) :-
@@ -32,7 +34,7 @@ review_submission_decision(Input, eligible_for_moderation, []) :-
 review_submission_decision(Input, verification_required, [employment_verification_required]) :-
     get_dict(account_status, Input, "active"),
     get_dict(employment_verification, Input, Verification),
-    memberchk(Verification, ["pending", "unverified"]),
+    memberchk(Verification, ["pending", "unverified", "rejected", "expired"]),
     !.
 
 review_submission_decision(_, needs_human_review, [insufficient_policy_data]).
