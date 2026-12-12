@@ -10,6 +10,8 @@
     [method(post)]
 ).
 
+:- initialization(main, main).
+
 health_handler(_Request) :-
     reply_json_dict(_{
         service: "linkeout-policy",
@@ -18,31 +20,28 @@ health_handler(_Request) :-
     }).
 
 review_submission_handler(Request) :-
-    catch(
-        http_read_json_dict(Request, Input),
-        _Error,
-        ( reply_json_dict(
-              _{error: "invalid_json", message: "A valid JSON object is required."},
-              [status(400)]
-          ),
-          !
+    (   catch(http_read_json_dict(Request, Input), _Error, fail)
+    ->  (   is_dict(Input)
+        ->  review_submission_decision(Input, Decision, Reasons),
+            reply_json_dict(_{
+                decision: Decision,
+                reasons: Reasons
+            })
+        ;   reply_json_dict(
+                _{error: "invalid_request", message: "The request body must be a JSON object."},
+                [status(400)]
+            )
         )
-    ),
-    (   is_dict(Input)
-    ->  review_submission_decision(Input, Decision, Reasons),
-        reply_json_dict(_{
-            decision: Decision,
-            reasons: Reasons
-        })
     ;   reply_json_dict(
-            _{error: "invalid_request", message: "The request body must be a JSON object."},
+            _{error: "invalid_json", message: "A valid JSON object is required."},
             [status(400)]
         )
     ).
 
 main(Argv) :-
     (   Argv = [PortText|_],
-        atom_number(PortText, Port)
+        atom_number(PortText, Port),
+        between(1, 65535, Port)
     ->  true
     ;   Port = 8081
     ),
