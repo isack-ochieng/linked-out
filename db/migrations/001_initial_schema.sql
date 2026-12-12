@@ -40,7 +40,8 @@ CREATE TABLE employment_claims (
     created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
     updated_at TIMESTAMPTZ NOT NULL DEFAULT now(),
     CHECK (ended_on IS NULL OR started_on IS NULL OR ended_on >= started_on),
-    CHECK (NOT is_current OR ended_on IS NULL)
+    CHECK (NOT is_current OR ended_on IS NULL),
+    UNIQUE (id, user_id, company_id)
 );
 
 CREATE INDEX employment_claims_company_idx ON employment_claims(company_id);
@@ -48,10 +49,9 @@ CREATE INDEX employment_claims_user_idx ON employment_claims(user_id);
 
 CREATE TABLE reviews (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-    employment_claim_id UUID NOT NULL UNIQUE
-        REFERENCES employment_claims(id) ON DELETE RESTRICT,
-    company_id UUID NOT NULL REFERENCES companies(id) ON DELETE RESTRICT,
-    author_user_id UUID NOT NULL REFERENCES users(id) ON DELETE RESTRICT,
+    employment_claim_id UUID NOT NULL,
+    company_id UUID NOT NULL,
+    author_user_id UUID NOT NULL,
     headline TEXT NOT NULL CHECK (length(headline) BETWEEN 5 AND 160),
     body TEXT NOT NULL CHECK (length(body) BETWEEN 40 AND 12000),
     overall_rating NUMERIC(2,1) NOT NULL CHECK (overall_rating BETWEEN 1.0 AND 5.0),
@@ -61,7 +61,10 @@ CREATE TABLE reviews (
         CHECK (publication_status IN ('draft', 'pending_verification', 'pending_moderation', 'published', 'rejected', 'withdrawn')),
     published_at TIMESTAMPTZ,
     created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
-    updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+    FOREIGN KEY (employment_claim_id, author_user_id, company_id)
+        REFERENCES employment_claims(id, user_id, company_id)
+        ON DELETE RESTRICT
 );
 
 CREATE INDEX reviews_company_status_created_idx
@@ -115,3 +118,33 @@ CREATE TABLE moderation_events (
 
 CREATE INDEX moderation_events_review_created_idx
     ON moderation_events(review_id, created_at);
+
+CREATE FUNCTION set_updated_at()
+RETURNS TRIGGER
+LANGUAGE plpgsql
+AS $$
+BEGIN
+    NEW.updated_at = now();
+    RETURN NEW;
+END;
+$$;
+
+CREATE TRIGGER users_set_updated_at
+    BEFORE UPDATE ON users
+    FOR EACH ROW EXECUTE FUNCTION set_updated_at();
+
+CREATE TRIGGER companies_set_updated_at
+    BEFORE UPDATE ON companies
+    FOR EACH ROW EXECUTE FUNCTION set_updated_at();
+
+CREATE TRIGGER employment_claims_set_updated_at
+    BEFORE UPDATE ON employment_claims
+    FOR EACH ROW EXECUTE FUNCTION set_updated_at();
+
+CREATE TRIGGER reviews_set_updated_at
+    BEFORE UPDATE ON reviews
+    FOR EACH ROW EXECUTE FUNCTION set_updated_at();
+
+CREATE TRIGGER company_responses_set_updated_at
+    BEFORE UPDATE ON company_responses
+    FOR EACH ROW EXECUTE FUNCTION set_updated_at();
