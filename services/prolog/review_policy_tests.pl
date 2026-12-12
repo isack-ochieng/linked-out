@@ -20,7 +20,17 @@ test(suspended_account_is_blocked) :-
     },
     review_submission_decision(Input, Decision, Reasons),
     assertion(Decision == blocked),
-    assertion(Reasons == [account_suspended]).
+    assertion(Reasons == [account_not_active]).
+
+test(closed_account_is_blocked) :-
+    Input = _{
+        account_status: "closed",
+        employment_verification: "verified",
+        content_screening: "clear"
+    },
+    review_submission_decision(Input, Decision, Reasons),
+    assertion(Decision == blocked),
+    assertion(Reasons == [account_not_active]).
 
 test(flagged_content_requires_human_review) :-
     Input = _{
