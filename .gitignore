@@ -1,0 +1,31 @@
+# Android / Gradle
+.gradle/
+**/build/
+local.properties
+*.iml
+.idea/
+.cxx/
+.externalNativeBuild/
+
+# C / CMake
+services/c-api/build/
+cmake-build-*/
+CMakeFiles/
+CMakeCache.txt
+compile_commands.json
+*.o
+*.a
+*.so
+*.dll
+*.exe
+
+# SWI-Prolog
+*.qlf
+*.qsave
+*.wpl
+*.hi
+
+# Editors / OS
+.vscode/
+.DS_Store
+Thumbs.db
