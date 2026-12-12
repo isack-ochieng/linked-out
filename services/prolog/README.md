@@ -37,6 +37,6 @@ curl -X POST http://localhost:8081/v1/policies/review-submission \
 - `eligible_for_moderation`: may enter the human moderation queue; never means auto-publish.
 - `verification_required`: hold until employment verification is complete.
 - `needs_human_review`: insufficient or flagged input requires a human decision.
-- `blocked`: the account is suspended.
+- `blocked`: the account is not active.
 
 The initial endpoint is a local development service. Authentication, request limits and service-to-service protection must be added before deployment.
