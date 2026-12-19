@@ -1,8 +1,9 @@
-# Linkedout
+# Linked Out
 
-**The other side of work.**
+**Someone in facebook posted a challange for someone to build this.**
+**I responded**
 
-Linkeout is a workplace-experience platform where people can share what it was actually like to work with an organisation. It is intended to help people make better-informed career decisions through first-hand experiences—not company advertising.
+Linkedout is a workplace-experience platform where people can share what it was actually like to work with an organisation. It is intended to help people make better-informed career decisions through first-hand experiences—not company advertising.
 
 The product is not designed to be a complaint wall. Credibility, privacy, fair moderation and a meaningful right of reply are core product requirements.
 
