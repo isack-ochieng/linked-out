@@ -1,4 +1,4 @@
-# Linkeout
+# Linkedout
 
 **The other side of work.**
 
